@@ -42,6 +42,47 @@ run "cloudfront_without_custom_domain_uses_default_certificate" {
     condition     = length(aws_cloudfront_distribution.s3_distribution[0].custom_error_response) == 0
     error_message = "No SPA fallback unless spa_mode is set."
   }
+
+  assert {
+    condition     = aws_cloudfront_distribution.s3_distribution[0].default_cache_behavior[0].response_headers_policy_id == null
+    error_message = "No security headers unless security_headers is set."
+  }
+}
+
+run "security_headers" {
+  command = plan
+
+  variables {
+    with_cloudfront  = true
+    security_headers = true
+  }
+
+  assert {
+    condition     = aws_cloudfront_distribution.s3_distribution[0].default_cache_behavior[0].response_headers_policy_id == "67f7725c-6f97-4210-82d7-5512b31e9d03"
+    error_message = "The AWS managed SecurityHeadersPolicy must be attached."
+  }
+}
+
+run "security_headers_need_cloudfront" {
+  command = plan
+
+  variables {
+    with_cloudfront  = false
+    security_headers = true
+  }
+
+  expect_failures = [var.security_headers]
+}
+
+run "spa_mode_needs_cloudfront" {
+  command = plan
+
+  variables {
+    with_cloudfront = false
+    spa_mode        = true
+  }
+
+  expect_failures = [var.spa_mode]
 }
 
 run "private_spa" {

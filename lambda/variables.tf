@@ -9,23 +9,27 @@ variable "source_dir" {
 }
 
 variable "handler" {
-  type    = string
-  default = "index.handler"
+  description = "File and function that Lambda calls"
+  type        = string
+  default     = "index.handler"
 }
 
 variable "runtime" {
-  type    = string
-  default = "nodejs22.x"
+  description = "Lambda runtime"
+  type        = string
+  default     = "nodejs22.x"
 }
 
 variable "architectures" {
-  type    = list(string)
-  default = ["arm64"]
+  description = "CPU architecture: arm64 or x86_64"
+  type        = list(string)
+  default     = ["arm64"]
 }
 
 variable "memory_size" {
-  type    = number
-  default = 512
+  description = "Memory in MB"
+  type        = number
+  default     = 512
 }
 
 variable "timeout" {
@@ -41,8 +45,9 @@ variable "ephemeral_storage_mb" {
 }
 
 variable "environment" {
-  type    = map(string)
-  default = {}
+  description = "Environment variables"
+  type        = map(string)
+  default     = {}
 }
 
 variable "inline_policy_json" {
@@ -58,8 +63,9 @@ variable "permissions_boundary_arn" {
 }
 
 variable "log_retention_days" {
-  type    = number
-  default = 30
+  description = "Days that logs are kept"
+  type        = number
+  default     = 30
 }
 
 variable "async_max_retry_attempts" {
@@ -74,6 +80,7 @@ variable "async_max_retry_attempts" {
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to the resources"
+  type        = map(string)
+  default     = {}
 }

@@ -6,7 +6,8 @@ resource "aws_cognito_user_pool" "this" {
   name = "${var.name_prefix}-users"
   tags = var.tags
 
-  # Users only arrive through Google federation; no self sign-up.
+  # No password sign-up. This does not limit who can sign in: any Google
+  # account gets a user on its first sign-in, so the app must check who it is.
   admin_create_user_config {
     allow_admin_create_user_only = true
   }

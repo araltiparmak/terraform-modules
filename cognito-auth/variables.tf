@@ -25,16 +25,19 @@ variable "logout_urls" {
 }
 
 variable "id_token_validity_hours" {
-  type    = number
-  default = 1
+  description = "Lifetime of the ID and access tokens, in hours"
+  type        = number
+  default     = 1
 }
 
 variable "refresh_token_validity_days" {
-  type    = number
-  default = 30
+  description = "Lifetime of the refresh token, in days"
+  type        = number
+  default     = 30
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to the user pool"
+  type        = map(string)
+  default     = {}
 }
