@@ -68,7 +68,8 @@ variable "async_max_retry_attempts" {
   default     = null
 
   validation {
-    condition     = var.async_max_retry_attempts == null || (var.async_max_retry_attempts >= 0 && var.async_max_retry_attempts <= 2)
+    # A conditional, because || does not short-circuit before Terraform 1.12.
+    condition     = var.async_max_retry_attempts == null ? true : (var.async_max_retry_attempts >= 0 && var.async_max_retry_attempts <= 2)
     error_message = "async_max_retry_attempts must be between 0 and 2."
   }
 }

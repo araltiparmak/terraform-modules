@@ -28,3 +28,40 @@ run "routes_behind_jwt" {
     error_message = "CORS origins not applied."
   }
 }
+
+run "authorizer_throttling_and_cors_defaults" {
+  command = plan
+
+  assert {
+    condition = (
+      aws_apigatewayv2_authorizer.jwt.jwt_configuration[0].issuer == var.jwt_issuer &&
+      aws_apigatewayv2_authorizer.jwt.jwt_configuration[0].audience == toset(["client"])
+    )
+    error_message = "The authorizer must check the given issuer and audience."
+  }
+
+  assert {
+    condition = (
+      aws_apigatewayv2_stage.default.default_route_settings[0].throttling_burst_limit == 50 &&
+      aws_apigatewayv2_stage.default.default_route_settings[0].throttling_rate_limit == 100
+    )
+    error_message = "Default throttling limits changed."
+  }
+
+  assert {
+    condition     = aws_apigatewayv2_api.this.cors_configuration[0].allow_headers == toset(["authorization", "content-type"])
+    error_message = "Default CORS headers changed."
+  }
+}
+
+run "lambda_accepts_calls_from_api_gateway_only" {
+  command = plan
+
+  assert {
+    condition = (
+      aws_lambda_permission.api.principal == "apigateway.amazonaws.com" &&
+      aws_lambda_permission.api.function_name == "app"
+    )
+    error_message = "Only API Gateway may invoke the function."
+  }
+}

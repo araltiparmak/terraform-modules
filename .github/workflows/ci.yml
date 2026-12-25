@@ -11,6 +11,16 @@ permissions:
 
 jobs:
   modules:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - versions: current
+            terraform: "1.17.3"
+          # The lowest versions that versions.tf promises to consumers.
+          - versions: minimum
+            terraform: "1.9.0"
+    name: modules (${{ matrix.versions }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -18,9 +28,12 @@ jobs:
           persist-credentials: false
       - uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: "1.15.8"
+          terraform_version: ${{ matrix.terraform }}
       - name: Format check
         run: terraform fmt -recursive -check
+      - name: Pin providers to their minimum version
+        if: matrix.versions == 'minimum'
+        run: sed -i -E 's/^( +version += )">= /\1"= /' */versions.tf
       - name: Validate and test
         run: |
           for m in */; do

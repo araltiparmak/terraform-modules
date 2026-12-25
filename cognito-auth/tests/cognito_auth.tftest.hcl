@@ -30,3 +30,35 @@ run "google_only_code_flow" {
     error_message = "Domain must be unique per account."
   }
 }
+
+run "sign_up_and_token_defaults" {
+  command = plan
+
+  assert {
+    condition     = aws_cognito_user_pool.this.admin_create_user_config[0].allow_admin_create_user_only
+    error_message = "Password sign-up must stay off."
+  }
+
+  assert {
+    condition     = aws_cognito_user_pool_client.spa.allowed_oauth_flows == toset(["code"])
+    error_message = "Only the code flow is allowed."
+  }
+
+  assert {
+    condition = (
+      aws_cognito_user_pool_client.spa.id_token_validity == 1 &&
+      aws_cognito_user_pool_client.spa.access_token_validity == 1 &&
+      aws_cognito_user_pool_client.spa.refresh_token_validity == 30
+    )
+    error_message = "Default token lifetimes changed."
+  }
+
+  assert {
+    condition = (
+      aws_cognito_user_pool_client.spa.token_validity_units[0].id_token == "hours" &&
+      aws_cognito_user_pool_client.spa.token_validity_units[0].access_token == "hours" &&
+      aws_cognito_user_pool_client.spa.token_validity_units[0].refresh_token == "days"
+    )
+    error_message = "Token lifetime units changed."
+  }
+}
