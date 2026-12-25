@@ -1,5 +1,6 @@
 variable "name" {
-  type = string
+  description = "Name of the API"
+  type        = string
 }
 
 variable "routes" {
@@ -8,11 +9,13 @@ variable "routes" {
 }
 
 variable "lambda_invoke_arn" {
-  type = string
+  description = "Invoke ARN of the Lambda behind every route"
+  type        = string
 }
 
 variable "lambda_function_name" {
-  type = string
+  description = "Name of the same Lambda, for the invoke permission"
+  type        = string
 }
 
 variable "jwt_issuer" {
@@ -21,34 +24,41 @@ variable "jwt_issuer" {
 }
 
 variable "jwt_audience" {
-  type = list(string)
+  description = "Accepted token audiences, e.g. the Cognito client id"
+  type        = list(string)
 }
 
 variable "cors_allow_origins" {
-  type = list(string)
+  description = "Origins that browsers may call the API from"
+  type        = list(string)
 }
 
 variable "cors_allow_methods" {
-  type    = list(string)
-  default = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+  description = "Methods that browsers may use"
+  type        = list(string)
+  default     = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 }
 
 variable "cors_allow_headers" {
-  type    = list(string)
-  default = ["authorization", "content-type"]
+  description = "Request headers that browsers may send"
+  type        = list(string)
+  default     = ["authorization", "content-type"]
 }
 
 variable "throttling_burst_limit" {
-  type    = number
-  default = 50
+  description = "Requests allowed in a burst, for the whole API"
+  type        = number
+  default     = 50
 }
 
 variable "throttling_rate_limit" {
-  type    = number
-  default = 100
+  description = "Steady requests per second, for the whole API"
+  type        = number
+  default     = 100
 }
 
 variable "tags" {
-  type    = map(string)
-  default = {}
+  description = "Tags applied to the resources"
+  type        = map(string)
+  default     = {}
 }

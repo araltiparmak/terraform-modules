@@ -1,5 +1,9 @@
 locals {
   custom_certificate = var.acm_certificate_arn != ""
+
+  # The AWS managed SecurityHeadersPolicy; its id is the same in every account.
+  # https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-response-headers-policies.html
+  security_headers_policy_id = "67f7725c-6f97-4210-82d7-5512b31e9d03"
 }
 
 resource "aws_cloudfront_origin_access_control" "oac" {
@@ -38,14 +42,15 @@ resource "aws_cloudfront_distribution" "s3_distribution" {
   default_root_object = var.index_document
 
   default_cache_behavior {
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-    allowed_methods        = ["GET", "HEAD"]
-    cached_methods         = ["GET", "HEAD"]
-    target_origin_id       = aws_s3_bucket.website_bucket.id
-    min_ttl                = 0
-    default_ttl            = 86400
-    max_ttl                = 31536000
+    viewer_protocol_policy     = "redirect-to-https"
+    compress                   = true
+    allowed_methods            = ["GET", "HEAD"]
+    cached_methods             = ["GET", "HEAD"]
+    target_origin_id           = aws_s3_bucket.website_bucket.id
+    min_ttl                    = 0
+    default_ttl                = 86400
+    max_ttl                    = 31536000
+    response_headers_policy_id = var.security_headers ? local.security_headers_policy_id : null
 
     forwarded_values {
       query_string = false

@@ -59,6 +59,17 @@ variable "spa_mode" {
   }
 }
 
+variable "security_headers" {
+  description = "Send the AWS managed security headers (HSTS, X-Frame-Options, nosniff, Referrer-Policy) with every response. Requires with_cloudfront."
+  type        = bool
+  default     = false
+
+  validation {
+    condition     = !var.security_headers || var.with_cloudfront
+    error_message = "security_headers requires with_cloudfront = true."
+  }
+}
+
 variable "price_class" {
   description = "CloudFront price class"
   type        = string

@@ -4,7 +4,7 @@ Reusable Terraform modules. Pin a release tag when you use one:
 
 ```hcl
 module "x" {
-  source = "github.com/araltiparmak/terraform-modules//<module>?ref=v2.0.0"
+  source = "github.com/araltiparmak/terraform-modules//<module>?ref=v1.4.0"
 }
 ```
 
@@ -23,30 +23,33 @@ title or body:
 
 No marker, no release. Use `[release major]` for breaking changes (renamed
 module, removed variable, higher minimum Terraform or AWS provider version).
-The current Terraform >= 1.9 and AWS provider >= 6.0 requirements need a major
-release (`v2.0.0`). The release notes are generated from the merged pull requests.
+The release notes are generated from the merged pull requests.
 
 ## Modules
 
 ### `static-site`
 
 S3 bucket with an optional CloudFront distribution. By default the bucket is a
-public S3 website (v1 behaviour). Two opt-in flags, both need
+public S3 website (v1 behaviour). Three opt-in flags, all need
 `with_cloudfront = true`:
 
 - `private_bucket = true`: the bucket stays private and only CloudFront reads
   it (OAC).
 - `spa_mode = true`: unknown paths (403/404) return `index.html` with status
   200, so client-side routing (React, Vue, ...) survives a page refresh.
+- `security_headers = true`: every response carries the headers of the AWS
+  managed SecurityHeadersPolicy (HSTS, `X-Frame-Options: SAMEORIGIN`,
+  `nosniff`, `Referrer-Policy`). It has no Content-Security-Policy.
 
 ```hcl
 module "app" {
-  source = "github.com/araltiparmak/terraform-modules//static-site?ref=v2.0.0"
+  source = "github.com/araltiparmak/terraform-modules//static-site?ref=v1.4.0"
 
   domain_name         = "app.example.com"
   with_cloudfront     = true
   private_bucket      = true
   spa_mode            = true
+  security_headers    = true
   cloudfront_aliases  = ["app.example.com"]
   acm_certificate_arn = aws_acm_certificate.app.arn # us-east-1
 }
@@ -62,7 +65,7 @@ IAM role that GitHub Actions assumes through OIDC.
 
 ```hcl
 module "deploy_dev" {
-  source = "github.com/araltiparmak/terraform-modules//github-oidc?ref=v1.2.0"
+  source = "github.com/araltiparmak/terraform-modules//github-oidc?ref=v1.4.0"
 
   github_account       = "araltiparmak"
   repo                 = "postpilot"
@@ -92,6 +95,8 @@ with CORS and throttling.
 ### `cognito-auth`
 
 Cognito user pool with Google sign-in only and a browser (code flow) client.
+Any Google account can sign in: the app must check who may use it, for example
+against a list of e-mail addresses.
 Outputs `authority` and `client_id` for an API JWT authorizer and the SPA.
 
 ## Development
