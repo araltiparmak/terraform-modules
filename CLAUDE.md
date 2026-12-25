@@ -6,9 +6,12 @@ tag is a public contract.
 
 ## Releases
 
-A release exists only when a commit on `main` carries a marker. Squash merges
-turn the pull request title and body into that commit message, so the marker
-goes there. `.github/scripts/release.sh` reads it; `README.md` lists the forms.
+A release exists only when a commit on `main` carries a marker. A squash merge
+takes its title from the commit when the pull request has one commit, and from
+the pull request title otherwise. The pull request body is not used. So put the
+marker in both the commit title and the pull request title, and check the title
+in the merge dialog. `.github/scripts/release.sh` reads the marker; `README.md`
+lists the forms.
 
 Choose the marker when you open or merge a pull request:
 
@@ -32,7 +35,11 @@ Tags and releases come from the marker alone. Leave `git tag` and
 - Changing a module updates its section in `README.md` in the same pull
   request.
 - Before pushing, run what `.github/workflows/ci.yml` runs: `fmt`, `validate`
-  and `test` for each module.
+  and `test` for each module. CI does this on the current versions and on the
+  minimum versions from `versions.tf`, so code must work on both. `||` and `&&`
+  only short-circuit since Terraform 1.12: use a conditional for null checks.
+- Dependabot does not update the Terraform versions in `ci.yml`. Raise
+  `current` by hand. `minimum` follows `versions.tf`.
 
 ## GitHub Actions
 
