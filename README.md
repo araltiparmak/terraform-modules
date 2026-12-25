@@ -11,8 +11,8 @@ module "x" {
 ## Releases
 
 A commit on `main` creates a tag and a GitHub release only when its message
-contains a marker. With squash merges, put the marker in the pull request
-title or body:
+contains a marker. With squash merges, put the marker in both the commit title
+and the pull request title:
 
 | Marker | Result (previous `v1.3.0`) |
 |---|---|
